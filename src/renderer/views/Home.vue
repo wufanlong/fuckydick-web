@@ -8,6 +8,7 @@
       <v-btn variant="tonal" :loading="loading" @click="scanAllWithoutClean">不清空扫描全部</v-btn>
       <v-btn variant="tonal" @click="syncAllDeviceNames">同步所有设备名称为通道名称</v-btn>
       <v-btn variant="tonal" @click="syncAllDeviceTimes">同步所有设备时间</v-btn>
+      <v-btn variant="tonal" @click="syncAllDeviceTimesNtpServers">同步所有设备时间为NTP172.30.184.253</v-btn>
       <v-btn variant="tonal" @click="exportToExcel">导出excel</v-btn>
       <v-text-field class="w-[50%]" label="搜索" v-model="search" hide-details density="compact" clearable></v-text-field>
       <!-- <v-btn variant="tonal" :loading="loading" @click="nmapScan">nmap发现设备</v-btn> -->
@@ -44,6 +45,7 @@
             <v-btn size="x-small" variant="tonal" @click="stopPreview(item.ip)">停止预览</v-btn>
             <v-btn size="x-small" variant="tonal" @click="openSite(item.ip)">打开网页</v-btn>
             <v-btn size="x-small" variant="tonal" @click="syncTime(item.ip)">同步本机时间</v-btn>
+            <v-btn size="x-small" variant="tonal" @click="syncTimeNtpServers(item.ip)">同步NTP</v-btn>
             <v-dialog max-width="500">
               <template v-slot:activator="{ props: activatorProps }">
                 <v-btn v-bind="activatorProps" size="x-small" variant="tonal"
@@ -306,61 +308,61 @@ const ip = ref('172.30.0.0/24')
 // <!-- const ip = ref('172.30.8.0/24') -->
 // const ip = ref('172.30.0.245')
 // const ip = ref('192.168.1.64')
-// const ips = ref([
-//   '172.30.0.0/24',
-//   '172.30.1.0/24',
-//   '172.30.42.0/24',
-//   '172.30.24.0/24',
-//   '172.30.52.0/24',
-//   '172.30.90.0/24',
-//   '172.30.184.0/24',
-//   '172.30.185.0/24',
-//   '172.30.186.0/24',
-//   '172.30.187.0/24',
-// ])
 const ips = ref([
-  '172.30.0.202',
-  '172.30.0.201',
-  '172.30.0.203',
-  '172.30.0.205',
-  '172.30.0.204',
-  '172.30.0.206',
-  '172.30.0.190',
-  '172.30.0.191',
-  '172.30.1.249',
-  '172.30.1.250',
-  '172.30.1.252',
-  '172.30.52.2',
-  '172.30.1.15',
-  '172.30.1.16',
-  '172.30.1.17',
-  '172.30.1.248',
-  '172.30.1.210',
-  '172.30.42.251',
-  '172.30.42.252',
-  '172.30.42.253',
-  '172.30.1.13',
-  '172.30.1.246',
-  '172.30.24.12',
-  '172.30.42.250',
-  '172.30.52.250',
-  '172.30.187.254',
-  '172.30.184.154',
-  '172.30.184.155',
-  '172.30.184.156',
-  '172.30.184.157',
-  '172.30.184.158',
-  '172.30.184.159',
-  '172.30.184.160',
-  '172.30.184.161',
-  '172.30.184.162',
-  '172.30.24.11',
-  '172.30.90.253',
-  '172.30.184.150',
-  '172.30.184.151',
-  '172.30.184.152',
-  '172.30.184.153',
+  // '172.30.0.0/24',
+  '172.30.1.0/24',
+  '172.30.42.0/24',
+  '172.30.24.0/24',
+  '172.30.52.0/24',
+  '172.30.90.0/24',
+  '172.30.184.0/24',
+  '172.30.185.0/24',
+  '172.30.186.0/24',
+  '172.30.187.0/24',
 ])
+// const ips = ref([
+//   '172.30.0.202',
+//   '172.30.0.201',
+//   '172.30.0.203',
+//   '172.30.0.205',
+//   '172.30.0.204',
+//   '172.30.0.206',
+//   '172.30.0.190',
+//   '172.30.0.191',
+//   '172.30.1.249',
+//   '172.30.1.250',
+//   '172.30.1.252',
+//   '172.30.52.2',
+//   '172.30.1.15',
+//   '172.30.1.16',
+//   '172.30.1.17',
+//   '172.30.1.248',
+//   '172.30.1.210',
+//   '172.30.42.251',
+//   '172.30.42.252',
+//   '172.30.42.253',
+//   '172.30.1.13',
+//   '172.30.1.246',
+//   '172.30.24.12',
+//   '172.30.42.250',
+//   '172.30.52.250',
+//   '172.30.187.254',
+//   '172.30.184.154',
+//   '172.30.184.155',
+//   '172.30.184.156',
+//   '172.30.184.157',
+//   '172.30.184.158',
+//   '172.30.184.159',
+//   '172.30.184.160',
+//   '172.30.184.161',
+//   '172.30.184.162',
+//   '172.30.24.11',
+//   '172.30.90.253',
+//   '172.30.184.150',
+//   '172.30.184.151',
+//   '172.30.184.152',
+//   '172.30.184.153',
+// ])
 const loading = ref(false)
 const getHddStatus = (hdd) => {
   if (hdd.status === "notexist") {
@@ -412,16 +414,22 @@ const scanWithoutClean = async () => {
     const ips = ipv4Regex.test(ip.value) ? [ip.value] : parseRange(ip.value)
     let remainIps = ips.filter(ip => !devices.value.find(device => device.ip === ip))
     log.info('开始扫描设备：', remainIps)
-    await window.system.scan.scanAll([...remainIps])
+    await window.system.scan.scanAll([...remainIps], true)
   } catch (err) {
     log.error('扫描设备失败', err)
   }
 }
 const scanAllWithoutClean = async () => {
   try {
-    let remainIps = ips.value.filter(ip => !devices.value.find(device => device.ip === ip))
+    const ipv4Regex = /^(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/;
+    let allIps = []
+    for (const ip of ips.value) {
+      const tempIps = ipv4Regex.test(ip) ? [ip] : parseRange(ip)
+      allIps.push(...tempIps)
+    }
+    let remainIps = allIps.filter(ip => !devices.value.find(device => device.ip === ip))
     log.info('开始扫描设备：', remainIps)
-    await window.system.scan.scanAll([...remainIps])
+    await window.system.scan.scanAll([...remainIps], true)
   } catch (err) {
     log.error('扫描设备失败', err)
   }
@@ -438,17 +446,56 @@ const syncAllDeviceTimes = async () => {
     }
   }
 }
-const syncTime = async (ip) => {
-  const Time = {
-    "timeMode": "manual",
-    "localTime": dayjs(new Date()).tz('Asia/Shanghai').format(),
-    "timeZone": "CST-8:00:00"
+const syncAllDeviceTimesNtpServers = async () => {
+  for (const device of devices.value) {
+    try {
+      await syncTimeNtpServers(device.ip, device.status)
+    } catch (err) {
+      console.error(`${device.ip}修改设备信息失败`, err)
+
+      // 继续下一台设备
+      continue
+    }
+  }
+}
+const syncTime = async (ip, isManual) => {
+  let Time = {}
+  if (isManual) {
+    Time = {
+      "timeMode": "manual",
+      "localTime": dayjs(new Date()).tz('Asia/Shanghai').format(),
+      "timeZone": "CST-8:00:00"
+    }
+  } else {
+    Time = {
+      "timeMode": "NTP",
+      "timeZone": "CST-8:00:00"
+    }
   }
   await window.api.common.call(
     ip,
     'putTime',
     JSON.parse(JSON.stringify(Time))
   )
+}
+const syncTimeNtpServers = async (ip, status) => {
+  if (!["修改时间成功", "修改NTP服务器成功"].includes(status)) {
+    await syncTime(ip, false)
+  }
+  if (!["修改NTP服务器成功"].includes(status)) {
+    const NTPServer = {
+      "id": 1,
+      "addressingFormatType": "ipaddress",
+      "ipAddress": "172.30.184.253",
+      "portNo": 123,
+      "synchronizeInterval": "60"
+    }
+    await window.api.common.call(
+      ip,
+      'putTimeNtpServersByID',
+      JSON.parse(JSON.stringify(NTPServer))
+    )
+  }
 }
 const syncAllDeviceNames = async () => {
   for (const device of devices.value) {

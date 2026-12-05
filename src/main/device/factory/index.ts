@@ -60,9 +60,11 @@ export function createDevice(ip: string, password="sszx123456") {
   sdks.push(sdk);
 }
 
-export async function batchCreateDevices(ips: string[]) {
-  sdks.length = 0
-
+export async function batchCreateDevices(ips: string[], isWithoutClean = false) {
+  if (!isWithoutClean) {
+    sdks.length = 0
+  }
+  console.log('batchCreateDevices', ips, isWithoutClean)
   const concurrency = 40
   let index = 0
 

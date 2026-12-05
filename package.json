@@ -46,7 +46,7 @@
     "dayjs": "^1.11.21",
     "electron-log": "^5.4.3",
     "electron-squirrel-startup": "^1.0.1",
-    "isapi-js-sdk": "file:C:\\Users\\Administrator\\Desktop\\wufanlong\\project\\isapi-js-sdk",
+    "isapi-js-sdk": "file:C:\\Users\\DannyChan\\Desktop\\wufanlong\\project\\isapi-js-sdk",
     "jsonfile": "^6.2.1",
     "node-nmap": "github:wufanlong/node-nmap#fix/service-undefined",
     "tailwindcss": "^4.1.18",

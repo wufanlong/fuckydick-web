@@ -6,9 +6,9 @@ ipcMain.handle("scan:fast", async (_event, ips) => {
     resolve(fastScan(ips));
   });
 });
-ipcMain.handle("scan:scanAll", async (_event, ips) => {
+ipcMain.handle("scan:scanAll", async (_event, ips, isWithoutClean) => {
   return new Promise((resolve, reject) => {
-    resolve(scanAll(ips));
+    resolve(scanAll(ips, isWithoutClean));
   });
 });
 

@@ -33,6 +33,8 @@ ipcMain.handle("common:call", async (_event, ip, fName, data) => {
         return sdk.getTime()
     } else if (fName === 'putTime') {
         return sdk.putTime(data)
+    } else if (fName === 'putTimeNtpServersByID') {
+        return sdk.putTimeNtpServersByID(undefined, data)
     } else {
         log.warn(`未找到函数${fName}`)
     }

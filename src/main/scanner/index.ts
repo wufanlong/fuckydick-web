@@ -11,7 +11,7 @@ export async function fastScan(ips) {
   batchCreateDevices(ipv4Regex.test(ips) ? [ips] : parseRange(ips))
 }
 
-export async function scanAll(ips) {
+export async function scanAll(ips, isWithoutClean) {
   const ipv4Regex = /^(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/;
   let resultIps = []
   for (let i = 0; i < ips.length; i++) {
@@ -22,5 +22,5 @@ export async function scanAll(ips) {
     }
   }
   // batchCreateDevices(ipv4Regex.test(ips) ? [ips] : parseRange(ips))
-  batchCreateDevices(resultIps)
+  batchCreateDevices(resultIps, isWithoutClean)
 }
