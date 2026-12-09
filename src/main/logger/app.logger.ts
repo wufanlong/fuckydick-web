@@ -3,7 +3,6 @@ import path from 'path';
 import { app } from 'electron'
 import { fileURLToPath } from 'url';
 import fs from 'fs';
-import windowManager from '../window/windowManager.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,7 +12,7 @@ const __dirname = path.dirname(__filename);
 app.whenReady().then(() => {
   log.initialize();
   log.message = ''
-  const logDir = path.join(__dirname, '../logs');
+  const logDir = path.join(app.getPath('userData'), 'logs');
 
   if (!fs.existsSync(logDir)) {
     fs.mkdirSync(logDir, { recursive: true });
@@ -26,9 +25,6 @@ app.whenReady().then(() => {
     const level = msg.level;
     msg = formatElectronLogMessage(msg);
     log.message += `<div class="log-line ${level} cursor-pointer hover:scale-101">${escapeHtml(msg)}</div>`
-    if (windowManager.isAlive("logWindow")) {
-      windowManager.getByName("logWindow").webContents.send("log:loggingOnRenderer", log.message);
-    }
   }
 
   log.transports.sendToRenderer.level = 'info'

@@ -7,9 +7,6 @@ contextBridge.exposeInMainWorld('system', {
   nmapScan: {
     fast: (ip) => ipcRenderer.invoke('nmapScan:fast', ip)
   },
-  bootstrap: {
-    isEnvsReady: () => ipcRenderer.invoke('bootstrap:isEnvsReady')
-  },
   config: {
     writeRecorderConfig: (config) => ipcRenderer.invoke('config:writeRecorderConfig', config),
     readRecorderConfig: () => ipcRenderer.invoke('config:readRecorderConfig'),

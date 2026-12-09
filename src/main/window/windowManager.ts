@@ -1,7 +1,5 @@
 import { app, BrowserWindow } from "electron";
 import { createWindow as createMainWindow } from "./main.window.ts";
-import { createWindow as createConfigWindow } from "./config.window.ts";
-import { createWindow as createLogWindow } from "./log.window.ts";
 import { createWindow as createSiteWindow } from "./site.window.ts";
 import log from 'electron-log'
 import { windowsGlobalOptions } from "../config/app.config.ts";
@@ -37,18 +35,9 @@ export default {
   alive(name: string) {
     if (!map[name] || map[name].isDestroyed()) {
       switch (name) {
-        case "configWindow":
-          createConfigWindow();
-          break;
-        case "logWindow":
-          createLogWindow();
-          break;
         default :
           createSiteWindow(name);
       }
     }
-  },
-  isAlive(name: string) {
-    return map[name] ? !map[name].isDestroyed() : false
   }
 };

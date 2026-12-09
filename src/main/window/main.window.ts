@@ -5,14 +5,14 @@ import { Menu, MenuItem, BrowserWindow } from 'electron'
 let window: BrowserWindow;
 
 const menuConfigList = [
-  {
-    label: "日志",
-    click: () => {
-      const logWindow = windowManager.getByName("logWindow");
-      logWindow.show();
-      logWindow.focus();
-    },
-  },
+  // {
+  //   label: "日志",
+  //   click: () => {
+  //     const logWindow = windowManager.getByName("logWindow");
+  //     logWindow.show();
+  //     logWindow.focus();
+  //   },
+  // },
 ];
 
 export const createWindow = () => {

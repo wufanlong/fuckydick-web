@@ -18,6 +18,7 @@ const tabs = [
   { label: "首页", value: "1", name: "Home" },
   { label: "录像机", value: "2", name: "Recorders" },
   { label: "配置", value: "3", name: "Config" },
+  { label: "日志", value: "4", name: "Log" },
 ]
 watch(tab, (newVal) => {
   const selectedTab = tabs.find((t) => t.value === newVal)

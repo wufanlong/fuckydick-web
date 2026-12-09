@@ -10,7 +10,7 @@ module.exports = {
     icon: path.join(__dirname, 'public/icon'),
     overwrite: true, // 强制覆盖旧文件
     extraResource: [
-      'public', 'extra/scripts', 'extra/ZLMediaKit', 'extra/data'
+      'public', 'extra/scripts', 'extra/ZLMediaKit', 'extra/data', 'extra/VC_redist.x64.exe'
     ],
   },
   rebuildConfig: {},

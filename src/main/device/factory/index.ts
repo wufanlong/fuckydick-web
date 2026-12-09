@@ -64,7 +64,6 @@ export async function batchCreateDevices(ips: string[], isWithoutClean = false) 
   if (!isWithoutClean) {
     sdks.length = 0
   }
-  console.log('batchCreateDevices', ips, isWithoutClean)
   const concurrency = 40
   let index = 0
 

@@ -4,13 +4,8 @@ const routes = [
   {
     path: '/',
     component: () => import('../layout/Layout.vue'),
-    redirect: '/index',
+    redirect: '/home',
     children: [
-      {
-        path: '/index',
-        name: 'Index',
-        component: () => import('../views/Index.vue')
-      },
       {
         path: '/home',
         name: 'Home',

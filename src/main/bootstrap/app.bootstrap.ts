@@ -1,102 +1,84 @@
-import { app, BrowserWindow } from 'electron';
-import path from 'path';
-import { ChildProcessWithoutNullStreams, exec, spawn } from 'child_process';
-import log from 'electron-log/main';
 
-let zlmProcess: ChildProcessWithoutNullStreams | null;
+import { app } from "electron";
+import path from "path";
+import fs from "fs";
+import { ChildProcess } from "child_process";
+import { spawn } from "child_process";
+import log from "electron-log/main";
 
-function isNpcapInstalled() {
-    return new Promise((resolve, reject) => {
-        // 注册表中查找是否有相应的值
-        exec('reg query "HKLM\\SOFTWARE\\WOW6432Node\\Npcap"', (err, stdout) => {
-            if (err) {
-                if (err.code === 1) {
-                    log.info('未找到Npcap指定注册表路径:HKLM\\SOFTWARE\\WOW6432Node\\Npcap')
-                    resolve(false)
-                    return;
-                } else if (err.code === 5) {
-                    log.error('无权限访问Npcap指定注册表路径:HKLM\\SOFTWARE\\WOW6432Node\\Npcap')
-                } else {
-                    log.error("未知错误code=" + err.code)
-                }
-                reject(false)
-            } else {
-                resolve(true)
-            }
-        })
-    })
-}
-
-// 执行 npcap 安装程序
-function runNpcapInstaller() {
-    const install = () => {
-        let installerPath;
-        if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-            installerPath = path.join(__dirname, '../../extra/npcap-1.85.exe');
-        } else {
-            installerPath = path.join(process.resourcesPath, 'npcap-1.85.exe')
-        }
-        log.info(installerPath)
-        exec(installerPath, { 'shell': 'powershell.exe' }, (err, stdout, stderr) => {
-            if (err) {
-                console.error('Error installing npcap:', err);
-            } else {
-                console.log('Npcap installing');
-            }
-        })
-    }
-    isNpcapInstalled().then(response => {
-        if (!response) {
-            log.info("开始执行Npcap安装程序")
-            install()
-        } else {
-            log.info("Npcap已安装")
-        }
-    }).catch(err => {
-        log.error("err" + err)
-    })
-};
+let zlmProcess: ChildProcess | null = null;
 
 function runZLMediaKit() {
-    if (zlmProcess) return
-
-  // Electron resourcesPath 指向打包资源目录
-  let zlmPath;
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-      zlmPath = path.join(__dirname, '../../extra/ZLMediaKit/MediaServer.exe');
-  } else {
-      zlmPath = path.join(process.resourcesPath, 'ZLMediaKit/MediaServer.exe')
+  if (zlmProcess && !zlmProcess.killed) {
+    log.info("[ZLM] Process already exists");
+    return;
   }
-  zlmProcess = spawn(zlmPath, [], {
-    cwd: path.dirname(zlmPath),
-    windowsHide: false // 不显示控制台
-  })
 
-  zlmProcess.stdout.on('data', (data) => {
-    console.log('ZLM:', data.toString())
-  })
+  let zlmPath: string;
 
-  zlmProcess.stderr.on('data', (data) => {
-    console.error('ZLM error:', data.toString())
-  })
+  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    zlmPath = path.join(
+      __dirname,
+      "../../extra/ZLMediaKit/MediaServer.exe"
+    );
+  } else {
+    zlmPath = path.join(
+      process.resourcesPath,
+      "ZLMediaKit",
+      "MediaServer.exe"
+    );
+  }
 
-  zlmProcess.on('exit', () => {
-    console.log('ZLMediaKit exited')
-    zlmProcess = null
-  })
-}
+  const zlmDir = path.dirname(zlmPath);
 
-export async function isEnvsReady() {
-    log.info("Environment ready status check")
-    const isZlmExist = zlmProcess ? true : false
-    // const isNpcapExist = await isNpcapInstalled()
-    // log.info("Npcap", isNpcapExist)
-    log.info("zlm", isZlmExist)
-    // return isNpcapExist && isZlmExist
-    return isZlmExist
+  log.info("[ZLM] Starting...");
+  log.info("[ZLM] Executable:", zlmPath);
+  log.info("[ZLM] Working directory:", zlmDir);
+  log.info("[ZLM] Exists:", fs.existsSync(zlmPath));
+
+  if (!fs.existsSync(zlmPath)) {
+    log.error("[ZLM] MediaServer.exe not found!");
+    return;
+  }
+
+  try {
+    zlmProcess = spawn(zlmPath, [], {
+      cwd: zlmDir,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    zlmProcess.stdout?.on("data", (data) => {
+      log.info("[ZLM stdout]", data.toString().trim());
+    });
+
+    zlmProcess.stderr?.on("data", (data) => {
+      log.error("[ZLM stderr]", data.toString().trim());
+    });
+
+    // 重点：捕获启动失败
+    zlmProcess.on("error", (err) => {
+      log.error("[ZLM] Spawn error:", err);
+      zlmProcess = null;
+    });
+
+    zlmProcess.on("exit", (code, signal) => {
+      log.warn("[ZLM] Exited:", { code, signal });
+      zlmProcess = null;
+    });
+
+    zlmProcess.on("close", (code, signal) => {
+      log.info("[ZLM] Closed:", { code, signal });
+    });
+
+    log.info("[ZLM] Spawn called, PID:", zlmProcess.pid);
+
+  } catch (err) {
+    log.error("[ZLM] Start exception:", err);
+    zlmProcess = null;
+  }
 }
 
 app.whenReady().then(() => {
-    // runNpcapInstaller()
-    runZLMediaKit()
-})
+  runZLMediaKit();
+});
