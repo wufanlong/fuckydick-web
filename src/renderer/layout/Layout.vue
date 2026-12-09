@@ -1,12 +1,12 @@
 <template>
-  <div class="h-full flex flex-row">
-    <v-tabs v-model="tab" class="h-full" align-tabs="center" direction="vertical" color="deep-purple-accent-4">
+  <div class="h-full w-full flex flex-row min-w-0 min-h-0">
+    <v-tabs v-model="tab" class="h-full w-23" align-tabs="center" direction="vertical" color="deep-purple-accent-4">
       <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value">
         {{ tab.label }}
       </v-tab>
     </v-tabs>
-    <v-divider vertical inset class="mx-2"></v-divider>
-    <router-view class="w-[94%] h-[90%]"/>
+    <v-divider vertical inset class="mx-2 flex-shrink-0"></v-divider>
+    <router-view class="flex-1 min-w-0 min-h-0"/>
   </div>
 </template>
 
